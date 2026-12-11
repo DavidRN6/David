@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-bg: #000000; /* خلفية الصفحة */
+  --color-ink: #ffffff; /* النصوص الأساسية */
+  --color-cream: #efeee9; /* شاشة اللودينج + نص الاسم أثناء اللودينج */
+  --color-ghost: #262626; /* النص الكبير اللى ورا */
+  --color-muted: #8a8a8a; /* placeholder + caption */
+  --color-surface: #131313; /* خلفية الـ input */
+  --color-paper: #ffffff; /* الـ bubble */
+  --color-paper-ink: #111111; /* نص الـ bubble */
+  --color-accent: #a3e635; /* الأخضر */
+  --color-accent-hot: #e6e22b; /* النقطة المنورة اللى بتلف على الـ input */
+  --color-accent-teal: #1d6f6a; /* الجزء التيل الغامق من الـ border */
+  --color-accent-dim: #2f4f1f; /* الجزء الخافت من الـ border */
+  --color-line: #3a3a3a; /* حدود الـ chips */
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============ Bubble entrance ============ */
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-bubble {
+  transform-origin: 20% 100%;
+  animation: bubble-in 0.6s 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* ============ Loader ============ */
+/* الخطوط السودا بتكبر من النص لحد ما تغطى الشاشة البيج */
+@keyframes bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1.08); /* 1.08 عشان مايفضلش خط رفيع بين العواميد */
+  }
+}
+
+.loader-bar {
+  transform-origin: center;
+  animation: bar-grow 0.7s cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+/* الاسم بيظهر تدريجى وسط الـ wipe */
+@keyframes title-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.title-in {
+  opacity: 0;
+  animation: title-in 1.2s 0.7s ease forwards;
+}
+
+/* ============ Input: border بيلف + glow ============ */
+@property --angle {
+  syntax: "<angle>";
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@keyframes spin-angle {
+  to {
+    --angle: 360deg;
+  }
+}
+
+.ai-input {
+  position: relative;
+  isolation: isolate;
+  padding: 2px;
+  border-radius: 9999px;
+  background: conic-gradient(
+    from var(--angle),
+    var(--color-accent-hot) 0%,
+    var(--color-accent) 18%,
+    var(--color-accent-teal) 42%,
+    var(--color-accent-dim) 62%,
+    var(--color-accent) 84%,
+    var(--color-accent-hot) 100%
+  );
+  animation: spin-angle 6s linear infinite;
+}
+
+/* الـ glow اللى برا: نسخة من نفس الـ gradient مبلّرة */
+.ai-input::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: -1;
+  border-radius: inherit;
+  background: inherit;
+  filter: blur(16px);
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-bubble,
+  .loader-bar,
+  .title-in,
+  .ai-input {
+    animation: none;
+  }
+  .title-in {
+    opacity: 1;
+  }
+}
