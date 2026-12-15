@@ -16,6 +16,24 @@
   --color-accent-teal: #1d6f6a; /* الجزء التيل الغامق من الـ border */
   --color-accent-dim: #2f4f1f; /* الجزء الخافت من الـ border */
   --color-line: #3a3a3a; /* حدود الـ chips */
+
+  /* Works section */
+  --color-works-light: #f6f5f1; /* خلفية السيكشن فى الأول (أبيض مايل للبيج) */
+  --color-works-dark: #000000; /* خلفيتها بعد التحول */
+  --color-wave-1: #0d5a52; /* الـ waves: تيل غامق (الشمال) */
+  --color-wave-2: #2f9a46; /* أخضر */
+  --color-wave-3: #a6d62a; /* لايم */
+  --color-wave-4: #efb81c; /* أصفر (اليمين) */
+  /* Showcase + About */
+  --color-chip: #ffffff; /* لافتة اسم المشروع على الكارت */
+  --color-chip-ink: #111111;
+  --color-card-shadow: rgba(0, 0, 0, 0.32); /* ضل الكروت */
+  --color-about-tile: #dfe5dc; /* خلفية صورة About */
+  --wave-h: clamp(
+    200px,
+    10vw,
+    440px
+  ); /* أقصى ارتفاع لمنطقة الـ waves (زوّده = أعلى) */
 }
 
 html,
@@ -129,5 +147,128 @@ body {
   }
   .title-in {
     opacity: 1;
+  }
+}
+
+/* ============ Works: تحول اللون عند نقطة معينة (مش مع السكرول) ============
+   الـ JS بيبدّل html[data-works] بين light و dark عند نقطة معينة،
+   و --p بيتحرك بـ transition زمنى، فكل الألوان بتتحول تدريجياً مع بعض. */
+@property --p {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+:root {
+  --p: 0;
+  transition: --p 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+
+  --works-bg: var(--color-works-light);
+  --works-fg: var(--color-works-dark);
+  --works-muted: #6b6b6b;
+}
+
+html[data-works="dark"] {
+  --p: 1;
+  --works-muted: #9a9a9a;
+}
+
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  :root {
+    --works-bg: color-mix(
+      in srgb,
+      var(--color-works-dark) calc(var(--p) * 100%),
+      var(--color-works-light)
+    );
+    --works-fg: color-mix(
+      in srgb,
+      var(--color-works-light) calc(var(--p) * 100%),
+      var(--color-works-dark)
+    );
+    --works-muted: color-mix(in srgb, var(--works-fg) 55%, var(--works-bg));
+  }
+}
+
+.works-theme {
+  color: var(--works-fg);
+}
+
+/* ============ Navbar: شريط شفاف (glass) بيتبع لون اللى وراه ============ */
+:root {
+  --nav-bg: rgba(12, 12, 12, 0.6);
+  --nav-fg: var(--color-ink);
+}
+
+/* لما السيكشن يوصل تحت الـ navbar بتاخد ألوانه */
+html[data-nav="works"] {
+  --nav-bg: var(--works-bg);
+  --nav-fg: var(--works-fg);
+}
+
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  html[data-nav="works"] {
+    --nav-bg: color-mix(in srgb, var(--works-bg) 78%, transparent);
+  }
+}
+
+.nav-glass {
+  background-color: var(--nav-bg);
+  color: var(--nav-fg);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  transition:
+    opacity 1s ease,
+    background-color 0.4s ease,
+    color 0.4s ease,
+    backdrop-filter 0.4s ease,
+    -webkit-backdrop-filter 0.4s ease;
+}
+
+/* فى الهوم (فوق خالص): من غير خلفية ولا blur، جزء من الهيرو */
+html:not([data-scrolled="true"]) .nav-glass {
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    transition: none;
+  }
+  .nav-glass {
+    transition: none;
+  }
+}
+
+/* ============ سيكشنز فاتحة ثابتة (Showcase + About) ============
+   بتغطى الهيرو بلون ثابت، وألوانها مش بتتأثر بتحول Works (--p) */
+.light-section {
+  --works-bg: var(--color-works-light);
+  --works-fg: var(--color-works-dark);
+  --works-muted: #6b6b6b;
+  background: var(--works-bg);
+  color: var(--works-fg);
+}
+
+/* About: الكلمات بتنوّر واحدة واحدة */
+.reveal-word {
+  opacity: 0.25;
+  transition: opacity 0.3s ease;
+}
+.reveal-word[data-lit="1"] {
+  opacity: 1;
+}
+
+/* لما تدوس على لينك داخلى (زى Show more work) السكرول يبقى ناعم */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-word {
+    opacity: 1;
+    transition: none;
   }
 }

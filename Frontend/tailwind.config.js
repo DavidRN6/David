@@ -15,6 +15,9 @@ export default {
         "paper-ink": "var(--color-paper-ink)",
         accent: "var(--color-accent)",
         line: "var(--color-line)",
+        "works-bg": "var(--works-bg)",
+        "works-fg": "var(--works-fg)",
+        "works-muted": "var(--works-muted)",
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
