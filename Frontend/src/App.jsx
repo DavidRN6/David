@@ -5,6 +5,9 @@ import Hero from "./Components/Hero.jsx";
 import Works from "./Components/Works.jsx";
 import Showcase from "./Components/Showcase.jsx";
 import About from "./Components/About.jsx";
+import Services from "./Components/Services.jsx";
+import Skills from "./Components/Skills.jsx";
+import Beyond from "./Components/Beyond.jsx";
 import Footer from "./Components/Footer.jsx";
 
 /*
@@ -74,6 +77,9 @@ function App() {
         <Works />
         <Showcase />
         <About />
+        <Beyond />
+        <Skills />
+        <Services />
         <Footer />
       </main>
     </>

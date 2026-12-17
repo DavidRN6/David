@@ -29,6 +29,33 @@
   --color-chip-ink: #111111;
   --color-card-shadow: rgba(0, 0, 0, 0.32); /* ضل الكروت */
   --color-about-tile: #dfe5dc; /* خلفية صورة About */
+  /* Services + Beyond */
+  --color-nav-dark: rgba(12, 12, 12, 0.6); /* خلفية الـ navbar فوق الغامق */
+  --color-nav-light: rgba(
+    246,
+    245,
+    241,
+    0.78
+  ); /* خلفية الـ navbar فوق الفاتح */
+  /* Skills (سيكشن أسود) */
+  --color-dark-muted: #9a9a9a; /* نص خافت على الأسود */
+  --color-dark-rule: rgba(255, 255, 255, 0.14); /* حدود الكروت والـ chips */
+  --color-dark-surface: #0b0b0b; /* خلفية الكروت */
+  --color-spot: rgba(166, 214, 42, 0.1); /* إضاءة الكارت مع الماوس */
+  --color-rule: rgba(0, 0, 0, 0.14); /* خطوط الفصل بين الـ services */
+  --tag-circle: clamp(78px, 8vw, 118px); /* حجم التاجات الدايرية */
+  --tag-lime: #a8d62b;
+  --tag-lime-ink: #111111;
+  --tag-green: #2f8f4a;
+  --tag-green-ink: #ffffff;
+  --tag-teal: #0e4f4b;
+  --tag-teal-ink: #ffffff;
+  --tag-gold: #e8b422;
+  --tag-gold-ink: #111111;
+  --tag-black: #161616;
+  --tag-black-ink: #ffffff;
+  --tag-white: #ffffff;
+  --tag-white-ink: #111111;
   --wave-h: clamp(
     200px,
     10vw,
@@ -199,15 +226,47 @@ html[data-works="dark"] {
   --nav-fg: var(--color-ink);
 }
 
-/* لما السيكشن يوصل تحت الـ navbar بتاخد ألوانه */
-html[data-nav="works"] {
-  --nav-bg: var(--works-bg);
-  --nav-fg: var(--works-fg);
+/* لون الـ navbar بيتحدد من الخلفية اللى وراها (data-tone بيتحدد من Navbar.jsx) */
+.nav-glass[data-tone="dark"] {
+  --nav-bg: var(--color-nav-dark);
+  --nav-fg: var(--color-ink);
+}
+.nav-glass[data-tone="light"] {
+  --nav-bg: var(--color-nav-light);
+  --nav-fg: var(--color-works-dark);
 }
 
-@supports (color: color-mix(in srgb, red 50%, blue)) {
-  html[data-nav="works"] {
-    --nav-bg: color-mix(in srgb, var(--works-bg) 78%, transparent);
+/* قايمة الموبايل: خلفيتها وألوانها بتتبع الخلفية اللى وراها */
+.nav-overlay {
+  background-color: var(--ov-bg);
+  color: var(--ov-fg);
+  transition:
+    clip-path 0.5s cubic-bezier(0.7, 0, 0.2, 1),
+    background-color 0.4s ease,
+    color 0.4s ease;
+}
+.nav-overlay a {
+  border-color: var(--ov-line);
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 0.4s ease;
+}
+.nav-overlay[data-tone="dark"] {
+  --ov-bg: var(--color-bg);
+  --ov-fg: var(--color-ink);
+  --ov-line: var(--color-line);
+}
+.nav-overlay[data-tone="light"] {
+  --ov-bg: var(--color-works-light);
+  --ov-fg: var(--color-works-dark);
+  --ov-line: var(--color-rule);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-overlay,
+  .nav-overlay a {
+    transition: none;
   }
 }
 
@@ -270,5 +329,146 @@ html:not([data-scrolled="true"]) .nav-glass {
   .reveal-word {
     opacity: 1;
     transition: none;
+  }
+}
+
+/* ============ Services: العناصر بتطلع بنعومة ============ */
+.rise {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rise[data-in="1"] {
+  opacity: 1;
+  transform: none;
+}
+
+/* ============ Beyond: التاجات اللى بتقع بالفيزيا ============ */
+.tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04);
+}
+.tag-pill {
+  padding: 0.85em 1.35em;
+  border-radius: 9999px;
+  font-size: clamp(14px, 1.35vw, 20px);
+}
+.tag-circle {
+  width: var(--tag-circle);
+  height: var(--tag-circle);
+  border-radius: 9999px;
+  padding: 0.4em;
+  font-size: clamp(12px, 1.15vw, 17px);
+  text-align: center;
+  line-height: 1.1;
+}
+.tag-square {
+  padding: 1em 1.3em;
+  border-radius: 22px;
+  font-size: clamp(14px, 1.3vw, 19px);
+  text-align: center;
+  line-height: 1.15;
+}
+.tag-lime {
+  background: var(--tag-lime);
+  color: var(--tag-lime-ink);
+}
+.tag-green {
+  background: var(--tag-green);
+  color: var(--tag-green-ink);
+}
+.tag-teal {
+  background: var(--tag-teal);
+  color: var(--tag-teal-ink);
+}
+.tag-gold {
+  background: var(--tag-gold);
+  color: var(--tag-gold-ink);
+}
+.tag-black {
+  background: var(--tag-black);
+  color: var(--tag-black-ink);
+}
+.tag-white {
+  background: var(--tag-white);
+  color: var(--tag-white-ink);
+  box-shadow: 0 0 0 1px var(--color-rule);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ============ Skills: سيكشن أسود ثابت ============ */
+.dark-section {
+  --works-bg: var(--color-works-dark);
+  --works-fg: var(--color-works-light);
+  --works-muted: var(--color-dark-muted);
+  background: var(--works-bg);
+  color: var(--works-fg);
+}
+
+/* إضاءة بتتبع الماوس جوه الكارت */
+.spot {
+  position: relative;
+  overflow: hidden;
+}
+.spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  background: radial-gradient(
+    420px circle at var(--mx, 50%) var(--my, 50%),
+    var(--color-spot),
+    transparent 60%
+  );
+}
+.spot:hover::before {
+  opacity: 1;
+}
+
+/* الشريط المتحرك */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  overflow: hidden;
+}
+.marquee-track {
+  animation: marquee 55s linear infinite;
+}
+.marquee-reverse {
+  animation-direction: reverse;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation: none;
+    width: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-inline: 4.5vw;
+  }
+  .marquee-dup {
+    display: none;
   }
 }

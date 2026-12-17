@@ -1,6 +1,5 @@
 import { useLayoutEffect, useRef } from "react";
 
-/* ================== بيانات الـ Footer (غيّر هنا) ================== */
 const NAME = "David Raoof Nesralla";
 
 const LINKS = [
