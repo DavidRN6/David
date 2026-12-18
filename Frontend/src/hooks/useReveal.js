@@ -3,7 +3,9 @@ import { useEffect } from "react";
 /* أى عنصر عليه class "rise" جوه الـ ref بيطلع بنعومة لما يظهر فى الشاشة (شوف .rise فى index.css) */
 export default function useReveal(ref) {
   useEffect(() => {
-    const els = Array.from(ref.current?.querySelectorAll(".rise") ?? []);
+    const els = Array.from(
+      ref.current?.querySelectorAll(".rise, .reveal-line, .reveal-draw") ?? [],
+    );
     if (!els.length) return;
     const io = new IntersectionObserver(
       (entries) => {

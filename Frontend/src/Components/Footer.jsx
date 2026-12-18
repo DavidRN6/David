@@ -5,12 +5,8 @@ const NAME = "David Raoof Nesralla";
 const LINKS = [
   { label: "Work", href: "#work" },
   { label: "About", href: "#about" },
-  { label: "GitHub", href: "https://github.com/DavidRN6" },
-  { label: "Email", href: "mailto:david.raoofz@gmail.com" },
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/david-raoof-08b643258/",
-  },
+  { label: "Services", href: "#services" },
+  { label: "Contact", href: "#contact" },
 ];
 
 const Footer = () => {

@@ -26,7 +26,7 @@ export const contact = {
   },
 
   whatsapp: {
-    number: "01221026369",
+    number: "201221026369",
     display: "+20 122 102 6369",
     message:
       "Hi David, I found you through your portfolio and I'd like to talk about a project.",
@@ -39,7 +39,15 @@ export const contact = {
       icon: FaLinkedinIn,
     },
     { label: "GitHub", href: "https://github.com/DavidRN6", icon: FaGithub },
-    { label: "Instagram", href: "", icon: FaInstagram },
-    { label: "Facebook", href: "", icon: FaFacebookF },
+    {
+      label: "Instagram",
+      href: "https://www.instagram.com/david_raoof/",
+      icon: FaInstagram,
+    },
+    {
+      label: "Facebook",
+      href: "https://www.facebook.com/David.yugioh",
+      icon: FaFacebookF,
+    },
   ],
 };

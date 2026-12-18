@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-const links = ["Work", "About", "Experience", "Contact"];
+const links = ["Work", "About", "Services", "Contact"];
 
 /*
   الـ navbar بتبص على الخلفية اللى وراها فعلاً (مش على سيكشن معين):

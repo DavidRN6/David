@@ -1,32 +1,24 @@
-import { useId, useRef, useState } from "react";
-import { SiGmail, SiWhatsapp } from "react-icons/si";
+import { useRef, useState } from "react";
 import { contact } from "../data/contact.js";
 import useReveal from "../hooks/useReveal.js";
 
 const ext = { target: "_blank", rel: "noopener noreferrer" };
 
-/* حركة الكارت: الدايرة بتتوسع من مكان الماوس، والكارت بيتشد ناحيته شوية */
-const onPointer = (e) => {
-  if (e.pointerType && e.pointerType !== "mouse") return;
-  const el = e.currentTarget;
-  const r = el.getBoundingClientRect();
-  const x = e.clientX - r.left;
-  const y = e.clientY - r.top;
-  el.style.setProperty("--x", `${x}px`);
-  el.style.setProperty("--y", `${y}px`);
-  if (e.type === "pointerleave") {
-    el.style.transform = "";
-  } else if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    el.style.transform = `translate(${(x / r.width - 0.5) * 12}px, ${
-      (y / r.height - 0.5) * 12
-    }px)`;
-  }
-};
+/* الكلمة بتلف لفوق وتتبدل بنسخة تانية وقت الـ hover (شوف .roll فى index.css) */
+const Roll = ({ children }) => (
+  <span className="roll relative block overflow-hidden">
+    <span className="roll-a block">{children}</span>
+    <span aria-hidden="true" className="roll-b absolute left-0 top-0 block">
+      {children}
+    </span>
+  </span>
+);
 
 const Contact = () => {
   const ref = useRef(null);
-  const circleId = "c" + useId().replace(/:/g, "");
-  const [copied, setCopied] = useState(false);
+  const listRef = useRef(null);
+  const pillRef = useRef(null);
+  const [pill, setPill] = useState({ text: "", on: false });
   useReveal(ref);
 
   const { email, whatsapp } = contact;
@@ -37,183 +29,143 @@ const Contact = () => {
   const waHref = waDigits
     ? `https://wa.me/${waDigits}?text=${encodeURIComponent(whatsapp.message)}`
     : null;
-  const showWaHint = !waHref && import.meta.env.DEV;
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(email.address);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
-    } catch {
-      /* مفيش صلاحية للـ clipboard: مش مشكلة */
-    }
-  };
-
-  const cards = [
+  const rows = [
     {
       id: "email",
       label: "Email",
       value: email.address,
       href: mailto,
-      icon: SiGmail,
-      copy: true,
+      hint: "Send an email",
     },
     waHref && {
       id: "whatsapp",
       label: "WhatsApp",
       value: whatsapp.display || "Message me on WhatsApp",
       href: waHref,
-      icon: SiWhatsapp,
+      hint: "Open WhatsApp",
       external: true,
     },
   ].filter(Boolean);
 
   const socials = contact.socials.filter((s) => s.href);
-  const twoCols = cards.length + (showWaHint ? 1 : 0) > 1;
+
+  // الكبسولة اللى بتمشى ورا الماوس فوق الصفوف
+  const move = (e) => {
+    if (e.pointerType && e.pointerType !== "mouse") return;
+    const r = listRef.current?.getBoundingClientRect();
+    if (!r || !pillRef.current) return;
+    pillRef.current.style.transform = `translate3d(${e.clientX - r.left + 18}px, ${
+      e.clientY - r.top + 18
+    }px, 0)`;
+  };
 
   return (
     <section
       id="contact"
       ref={ref}
-      className="contact-section relative z-[25] overflow-hidden rounded-b-[clamp(24px,3.4vw,56px)]"
+      className="contact-section relative z-[25] overflow-hidden rounded-[clamp(24px,3.4vw,56px)]"
     >
-      {/* خلفية متحركة خفيفة */}
-      <div aria-hidden="true" className="contact-blob contact-blob-a" />
-      <div aria-hidden="true" className="contact-blob contact-blob-b" />
-
-      <div className="relative mx-auto max-w-[1240px] px-[4.5vw] pb-[clamp(72px,9vw,150px)] pt-[clamp(88px,11vw,180px)] md:px-10 lg:px-14">
-        {/* العنوان + الدايرة اللى بتلف */}
-        <header className="flex items-start justify-between gap-6">
+      <div className="mx-auto max-w-[1240px] px-[4.5vw] py-[clamp(72px,8vw,150px)] md:px-10 lg:px-14">
+        {/* العنوان */}
+        <header className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between lg:gap-12">
           <div>
             <p className="rise flex items-center gap-3 text-[13px] text-works-muted">
-              <span className="h-[2px] w-10 bg-works-fg" />
+              <span
+                className="h-[2px] w-10"
+                style={{
+                  background:
+                    "linear-gradient(90deg, var(--color-wave-1), var(--color-wave-3), var(--color-wave-4))",
+                }}
+              />
               {contact.label}
             </p>
-            <h2 className="mt-6 text-[clamp(52px,9.4vw,150px)] font-medium leading-[0.92] tracking-[-0.045em]">
-              {contact.title.map((line, i) => (
-                <span key={line} className="block overflow-hidden pb-[0.12em]">
-                  <span
-                    className="reveal-line block"
-                    style={{ transitionDelay: `${i * 110}ms` }}
-                  >
-                    {line}
-                  </span>
-                </span>
-              ))}
-            </h2>
           </div>
 
-          <div
-            aria-hidden="true"
-            className="rise relative hidden h-[clamp(120px,13vw,190px)] w-[clamp(120px,13vw,190px)] shrink-0 md:block"
-          >
-            <svg viewBox="0 0 200 200" className="spin-slow h-full w-full">
-              <defs>
-                <path
-                  id={circleId}
-                  d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0"
-                />
-              </defs>
-              <text
-                fontSize="16"
-                fontWeight="500"
-                fill="currentColor"
-                textLength="486"
-                lengthAdjust="spacing"
-              >
-                <textPath href={`#${circleId}`}>{contact.badge}</textPath>
-              </text>
-            </svg>
-            <span className="absolute inset-0 flex items-center justify-center text-[clamp(28px,3vw,44px)]">
-              ↗
-            </span>
-          </div>
+          <p className="rise max-w-[340px] text-[17px] leading-snug text-works-muted lg:pb-4">
+            {contact.intro}
+          </p>
         </header>
 
-        <p className="rise mt-6 max-w-[460px] text-[17px] leading-snug text-works-muted">
-          {contact.intro}
-        </p>
-
-        {/* اختار طريقة التواصل */}
+        {/* وسائل التواصل: كل صف لينك */}
         <div
-          className={`mt-[clamp(40px,5vw,72px)] grid gap-4 ${
-            twoCols ? "md:grid-cols-2" : ""
-          }`}
+          ref={listRef}
+          onPointerMove={move}
+          className="relative mt-[clamp(48px,6vw,96px)]"
         >
-          {cards.map((c, i) => (
-            <div
-              key={c.id}
-              className="rise group/card relative"
-              style={{ transitionDelay: `${i * 100}ms` }}
-            >
-              <a
-                href={c.href}
-                {...(c.external ? ext : {})}
-                onPointerEnter={onPointer}
-                onPointerMove={onPointer}
-                onPointerLeave={onPointer}
-                aria-label={`${c.label}: ${c.value}`}
-                className="contact-card p-6 md:p-8"
+          <ul className="border-b border-[color:var(--color-contact-line)]">
+            {rows.map((r, i) => (
+              <li
+                key={r.id}
+                className="rise border-t border-[color:var(--color-contact-line)]"
+                style={{ transitionDelay: `${i * 100}ms` }}
               >
-                <span className="flex items-start justify-between">
-                  <c.icon aria-hidden="true" className="h-9 w-9 md:h-11 md:w-11" />
-                  <span
-                    aria-hidden="true"
-                    className="contact-arrow text-[clamp(28px,3vw,44px)] leading-none"
-                  >
-                    ↗
-                  </span>
-                </span>
-                <span className="mt-10 block">
-                  <span className="block text-[13px] tracking-wide opacity-60">
-                    {c.label}
-                  </span>
-                  <span
-                    className={`mt-2 block break-all text-[clamp(20px,2.4vw,34px)] font-medium leading-[1.1] tracking-[-0.02em] ${
-                      c.copy ? "pr-[84px]" : ""
-                    }`}
-                  >
-                    {c.value}
-                  </span>
-                </span>
-              </a>
-
-              {c.copy && (
-                <button
-                  type="button"
-                  onClick={copy}
-                  className="absolute bottom-6 right-6 z-10 rounded-full border border-current px-3.5 py-1.5 text-[13px] font-medium text-[color:var(--color-contact-card-ink)] transition-colors group-hover/card:text-[color:var(--color-contact-card-hover-ink)] md:bottom-8 md:right-8"
-                  aria-live="polite"
+                <a
+                  href={r.href}
+                  {...(r.external ? ext : {})}
+                  aria-label={`${r.label}: ${r.value}`}
+                  onPointerEnter={() => setPill({ text: r.hint, on: true })}
+                  onPointerLeave={() => setPill((p) => ({ ...p, on: false }))}
+                  className="contact-row"
                 >
-                  {copied ? "Copied ✓" : "Copy"}
-                </button>
-              )}
-            </div>
-          ))}
+                  <span className="flex min-w-0 flex-col gap-2">
+                    <span className="flex items-baseline gap-[clamp(14px,2.4vw,40px)]">
+                      <span className="text-[13px] tabular-nums text-works-muted">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span className="text-[clamp(44px,8.4vw,132px)] font-medium leading-[1.02] tracking-[-0.045em]">
+                        <Roll>{r.label}</Roll>
+                      </span>
+                    </span>
+                    {/* على الموبايل الإيميل/الرقم بيظهر تحت الكلمة */}
+                    <span className="break-all pl-[calc(13px+clamp(14px,2.4vw,40px))] text-[14px] text-works-muted md:hidden">
+                      {r.value}
+                    </span>
+                  </span>
 
-          {/* تلميح بيظهر فى الـ dev بس لو ما حطيتش رقم الواتساب */}
-          {showWaHint && (
-            <div className="flex min-h-[clamp(190px,20vw,260px)] items-center justify-center rounded-[28px] border-2 border-dashed border-[color:var(--color-contact-line)] p-6 text-center text-[15px] text-works-muted">
-              WhatsApp: add your number in src/data/contact.js
-              <br />
-              (this hint is hidden in production)
-            </div>
-          )}
+                  <span className="flex shrink-0 items-center gap-[clamp(14px,2vw,32px)]">
+                    <span className="hidden max-w-[300px] break-all text-right text-[clamp(14px,1.3vw,19px)] text-works-muted md:block">
+                      {r.value}
+                    </span>
+                    <span aria-hidden="true" className="contact-go">
+                      ↗
+                    </span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          {/* كبسولة بتمشى ورا الماوس */}
+          <span
+            ref={pillRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-0 top-0 z-20 hidden [@media(hover:hover)]:block"
+          >
+            <span
+              className={`contact-pill block whitespace-nowrap rounded-full bg-[color:var(--color-contact-pill)] px-4 py-2 text-[13px] font-medium text-[color:var(--color-contact-pill-ink)] ${
+                pill.on ? "scale-100 opacity-100" : "scale-75 opacity-0"
+              }`}
+            >
+              {pill.text}
+            </span>
+          </span>
         </div>
 
         {/* السوشيال (اختيارى: اللى مالوش لينك مش بيظهر) */}
         {socials.length > 0 && (
-          <div className="rise mt-[clamp(40px,5vw,72px)] flex flex-wrap items-center gap-4">
-            <p className="mr-2 text-[14px] text-works-muted">Find me online</p>
+          <div className="rise mt-[clamp(32px,4vw,56px)] flex flex-wrap items-center gap-x-8 gap-y-4">
+            <p className="text-[14px] text-works-muted hidden md:flex">Find me online</p>
             {socials.map(({ label, href, icon: Icon }) => (
               <a
                 key={label}
                 href={href}
                 {...ext}
-                aria-label={label}
-                className="flex h-12 w-12 items-center justify-center rounded-full border border-[color:var(--color-contact-line)] text-[18px] transition-[transform,background-color,color] duration-300 hover:-translate-y-1 hover:bg-works-fg hover:text-works-bg"
+                className="u-link inline-flex items-center gap-2 pb-0.5 text-[16px] font-medium"
               >
-                <Icon aria-hidden="true" />
+                <Icon aria-hidden="true" className="h-4 w-4" />
+                {label}
+                <span aria-hidden="true">↗</span>
               </a>
             ))}
           </div>

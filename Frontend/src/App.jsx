@@ -8,6 +8,7 @@ import About from "./Components/About.jsx";
 import Services from "./Components/Services.jsx";
 import Skills from "./Components/Skills.jsx";
 import Beyond from "./Components/Beyond.jsx";
+import Contact from "./Components/Contact.jsx";
 import Footer from "./Components/Footer.jsx";
 
 /*
@@ -80,6 +81,7 @@ function App() {
         <Beyond />
         <Skills />
         <Services />
+        <Contact />
         <Footer />
       </main>
     </>

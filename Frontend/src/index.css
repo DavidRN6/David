@@ -37,6 +37,15 @@
     241,
     0.78
   ); /* خلفية الـ navbar فوق الفاتح */
+  /* Contact (سيكشن أبيض) */
+  --color-contact-bg: var(--color-works-light); /* خلفية السيكشن */
+  --color-contact-ink: #0a0a0a; /* النص */
+  --color-contact-muted: rgba(10, 10, 10, 0.62);
+  --color-contact-faint: rgba(10, 10, 10, 0.22); /* السطر الأول من العنوان */
+  --color-contact-line: rgba(10, 10, 10, 0.16); /* الخطوط بين الصفوف */
+  --color-contact-fill: var(--color-wave-3); /* لون الصف وقت الـ hover */
+  --color-contact-pill: #0a0a0a; /* الكبسولة اللى ورا الماوس */
+  --color-contact-pill-ink: #ffffff;
   /* Skills (سيكشن أسود) */
   --color-dark-muted: #9a9a9a; /* نص خافت على الأسود */
   --color-dark-rule: rgba(255, 255, 255, 0.14); /* حدود الكروت والـ chips */
@@ -470,5 +479,143 @@ html:not([data-scrolled="true"]) .nav-glass {
   }
   .marquee-dup {
     display: none;
+  }
+}
+
+/* ============ Contact ============ */
+.contact-section {
+  --works-bg: var(--color-contact-bg);
+  --works-fg: var(--color-contact-ink);
+  --works-muted: var(--color-contact-muted);
+  background: var(--works-bg);
+  color: var(--works-fg);
+}
+
+/* صف التواصل: بيتملى لايم من تحت، والكلمة بتلف، والسهم بيلف */
+.contact-row {
+  --pad: clamp(10px, 1.6vw, 24px);
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-inline: calc(var(--pad) * -1);
+  padding: clamp(22px, 3vw, 40px) var(--pad);
+}
+.contact-row::before {
+  content: "";
+  position: absolute;
+  inset: 6px 0;
+  z-index: -1;
+  border-radius: 26px;
+  background: var(--color-contact-fill);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.contact-row:hover::before,
+.contact-row:focus-visible::before,
+.contact-row:active::before {
+  transform: scaleY(1);
+}
+
+.roll {
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+.roll-a,
+.roll-b {
+  transition: transform 0.6s cubic-bezier(0.7, 0, 0.2, 1);
+}
+.roll-b {
+  transform: translateY(108%);
+}
+.contact-row:hover .roll-a,
+.contact-row:focus-visible .roll-a,
+.contact-row:active .roll-a {
+  transform: translateY(-108%);
+}
+.contact-row:hover .roll-b,
+.contact-row:focus-visible .roll-b,
+.contact-row:active .roll-b {
+  transform: none;
+}
+
+.contact-go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: clamp(52px, 5.4vw, 80px);
+  height: clamp(52px, 5.4vw, 80px);
+  border: 1px solid var(--color-contact-line);
+  border-radius: 9999px;
+  font-size: clamp(22px, 2.4vw, 34px);
+  line-height: 1;
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 0.4s ease,
+    color 0.4s ease,
+    border-color 0.4s ease;
+}
+.contact-row:hover .contact-go,
+.contact-row:focus-visible .contact-go,
+.contact-row:active .contact-go {
+  transform: rotate(45deg);
+  background: var(--color-contact-ink);
+  color: var(--color-contact-bg);
+  border-color: transparent;
+}
+
+.contact-pill {
+  transform-origin: top left;
+  transition:
+    transform 0.25s ease,
+    opacity 0.25s ease;
+}
+
+/* لينك بخط بيتمد تحته */
+.u-link {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px
+    no-repeat;
+  transition: background-size 0.4s ease;
+}
+.u-link:hover,
+.u-link:focus-visible {
+  background-size: 100% 1px;
+}
+
+/* العنوان بيطلع من تحت (mask)، والخط المتموج بيتفرد */
+.reveal-line {
+  transform: translateY(108%);
+  transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.reveal-line[data-in="1"] {
+  transform: none;
+}
+.reveal-draw {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.1s cubic-bezier(0.7, 0, 0.2, 1) 0.55s;
+}
+.reveal-draw[data-in="1"] {
+  clip-path: inset(0 0 0 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-line {
+    transform: none;
+    transition: none;
+  }
+  .reveal-draw {
+    clip-path: none;
+    transition: none;
+  }
+  .contact-row::before,
+  .roll-a,
+  .roll-b,
+  .contact-go,
+  .contact-pill,
+  .u-link {
+    transition: none;
   }
 }
