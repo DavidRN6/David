@@ -1,10 +1,6 @@
-import avatar from "./avatar.webp";
-import avatar3 from "./avatar3.png";
 import about from "./about.jpg";
 
 export const assets = {
-  avatar,
-  avatar3,
   about,
 };
 

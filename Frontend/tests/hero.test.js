@@ -45,14 +45,27 @@ test("hero renders local answers, verified project links, follow-ups and cancell
   }
   await act(async () => root.render(React.createElement(Harness)));
   const portrait = get(".hero-portrait");
-  for (const x of [5, 900]) {
-    window.dispatchEvent(new window.MouseEvent("pointermove", { clientX: x }));
+  portrait.getBoundingClientRect = () => ({ left: 200, top: 100, width: 300, height: 340 });
+  async function hover(dx, dy) {
+    window.dispatchEvent(new window.MouseEvent("pointermove", { clientX: 350 + dx, clientY: 205 + dy }));
     await new Promise(done => window.requestAnimationFrame(done));
-    assert.equal(portrait.style.getPropertyValue("--look-x"), x === 5 ? "0" : "1");
+    return Number(portrait.dataset.pose);
   }
+  const outfit = get(".portrait-pose").style.backgroundImage;
+  assert.match(outfit, /david-poses/);
+  for (let i = 0; i < 9; i++) {
+    assert.equal(await hover((i % 3 - 1) * 160, (Math.floor(i / 3) - 1) * 160), i);
+  }
+  assert.equal(await hover(60, 0), 5);
+  assert.equal(await hover(20, 0), 4);
+  assert.equal(await hover(60, 0), 4);
+  assert.equal(await hover(-140, 0), 3);
+  window.dispatchEvent(new window.Event("blur"));
+  assert.equal(portrait.dataset.pose, "4");
   for (const chip of document.querySelectorAll(".hero-chips button")) {
     await click(chip);
     assert.equal(get(".chat-label").textContent, "You asked");
+    assert.equal(get(".portrait-pose").style.backgroundImage, outfit);
     assert.equal(get(".david-reply p").textContent, quickReplies[chip.textContent]);
     if (chip.textContent === "My best work") {
       assert.equal(get(".reply-project").hostname, "hospital-system-pi-eight.vercel.app");

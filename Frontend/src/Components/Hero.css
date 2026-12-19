@@ -41,7 +41,7 @@ html:has(.portfolio-hero.is-chat) { overflow: hidden; }
 .hero-portrait {
   position: absolute;
   width: min(37dvh, 38vw, 475px);
-  aspect-ratio: 824 / 968;
+  aspect-ratio: 1157 / 1305;
   left: 50%;
   bottom: -1px;
   transform: translateX(-50%);
@@ -51,20 +51,29 @@ html:has(.portfolio-hero.is-chat) { overflow: hidden; }
   position: absolute;
   inset: 0;
   transform-origin: bottom center;
-  transform: perspective(650px) rotateY(calc(var(--look-x, 0) * 7deg)) rotateX(calc(var(--look-y, 0) * -4deg)) rotateZ(calc(var(--look-x, 0) * 2deg));
-  transition: transform .18s ease-out;
+  transform: translateX(calc(var(--look-x, 0) * 2.4%)) rotate(calc(var(--look-x, 0) * 1.5deg));
+  transition: transform .24s ease-out;
 }
-.portrait-frame img {
+/* Each row shows 435px of the 1157 × 1360 sheet. Exclude the gutters. */
+.portrait-pose {
   position: absolute;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-  transition: opacity .34s;
+  inset: 0;
+  background-size: 300% 312.6437%;
+  background-repeat: no-repeat;
+  background-position: calc(50% + var(--look-x, 0) * 50%) 48.7568%;
+  transform-origin: bottom center;
+  animation: portrait-breathe 4.8s ease-in-out infinite;
 }
-.portrait-frame img:last-child { opacity: 0; }
-.portrait-frame img.smiling { opacity: 1; }
-.portrait-frame:has(.smiling) img:first-child { opacity: 0; }
+.hero-portrait:is([data-pose="0"], [data-pose="1"], [data-pose="2"]) .portrait-pose {
+  background-position-y: 0%;
+}
+.hero-portrait:is([data-pose="6"], [data-pose="7"], [data-pose="8"]) .portrait-pose {
+  background-position-y: 97.8378%;
+}
+@keyframes portrait-breathe {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.012); }
+}
 .hero-greeting {
   position: absolute;
   top: 6%;
@@ -91,17 +100,11 @@ html:has(.portfolio-hero.is-chat) { overflow: hidden; }
   pointer-events: none;
 }
 .is-chat .portrait-frame { mask-image: linear-gradient(black 72%, transparent); }
-.portrait-frame.thinking { animation: consider 2.3s ease-in-out infinite; }
-.smiling { animation: nod .65s ease-out; }
+.portrait-frame.thinking .portrait-pose { animation: consider 2.3s ease-in-out infinite; }
 @keyframes consider {
-  0%, 100% { transform: rotate(-3deg); }
-  50% { transform: translateY(-5px) rotate(3deg); }
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: scaleY(1.018) rotate(2deg); }
 }
-@keyframes nod {
-  0%, 100% { transform: none; }
-  45% { transform: translateY(4px) rotate(2deg); }
-}
-
 .hero-stage .ai-input { flex: none; padding: 1.5px; }
 .hero-stage .ai-input::before { opacity: .28; filter: blur(12px); }
 .hero-stage .ai-input:focus-within::before { opacity: .55; }
@@ -260,17 +263,6 @@ html:has(.portfolio-hero.is-chat) { overflow: hidden; }
   .portfolio-hero *, .portfolio-hero *::before { transition: none !important; animation: none !important; }
 }
 
-/* Move a feathered copy of the eyes independently of the head. */
-.gaze {
-  position: absolute;
-  inset: 0;
-  background-size: 100% 100%;
-  mask-image: radial-gradient(ellipse 5.7% 2.9% at 40.8% 28.5%, black 54%, transparent),
-    radial-gradient(ellipse 5.7% 2.9% at 58.9% 28.5%, black 54%, transparent);
-  transform: translate(calc(var(--look-x, 0) * 1.15%), calc(var(--look-y, 0) * .6%));
-  transition: transform .12s ease-out, opacity .25s;
-}
-.portrait-frame:has(.smiling) .gaze { opacity: 0; }
 .chat-turn .david-reply { line-height: 1.55; }
 .david-reply a { text-underline-offset: 4px; }
 .reply-projects { display: grid; gap: 10px; margin-top: 16px; }
