@@ -34,6 +34,7 @@ const KEYS = new Set([
 function App() {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const [phase, setPhase] = useState(reduced ? 4 : 0);
+  const [chatting, setChatting] = useState(false);
   const loading = phase < 4;
 
   useEffect(() => {
@@ -71,18 +72,22 @@ function App() {
   return (
     <>
       {loading && <Loader phase={phase} />}
-      <Navbar visible={phase >= 3} />
+      <div className="contents" {...(chatting ? { inert: "" } : {})}>
+        <Navbar visible={phase >= 3 && !chatting} />
+      </div>
       {/* الهيرو sticky (بيفضل ثابت) والـ Works بيطلع فوقه */}
       <main className="relative" {...(loading ? { inert: "" } : {})}>
-        <Hero revealed={phase >= 3} />
-        <Works />
-        <Showcase />
-        <About />
-        <Beyond />
-        <Skills />
-        <Services />
-        <Contact />
-        <Footer />
+        <Hero revealed={phase >= 3} active={chatting} setActive={setChatting} />
+        <div className="contents" {...(chatting ? { inert: "" } : {})}>
+          <Works />
+          <Showcase />
+          <About />
+          <Beyond />
+          <Skills />
+          <Services />
+          <Contact />
+          <Footer />
+        </div>
       </main>
     </>
   );

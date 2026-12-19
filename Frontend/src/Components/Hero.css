@@ -1,0 +1,293 @@
+html:has(.portfolio-hero.is-chat) { overflow: hidden; }
+
+.portfolio-hero {
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: #050505;
+  transform-origin: 50% 40%;
+  transform: translateY(calc(var(--hero-p, 0) * 3vh)) scale(calc(1 - var(--hero-p, 0) * .05));
+}
+.portfolio-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: black;
+  opacity: calc(var(--hero-p, 0) * .5);
+  pointer-events: none;
+}
+.hero-title {
+  color: var(--color-cream);
+  transition: color 1.2s, opacity .55s, filter .55s, transform .7s var(--ease);
+}
+.revealed .hero-title { color: #242424; }
+.is-chat .hero-title { filter: blur(10px); opacity: .36; transform: scale(1.035); }
+.hero-stage {
+  position: relative;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  width: min(620px, 91vw);
+  height: 100%;
+  padding: max(80px, 10dvh) 0 clamp(40px, 13dvh, 160px);
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity .8s, transform 1.1s var(--ease);
+}
+.revealed .hero-stage { opacity: 1; transform: none; }
+.hero-scene { flex: 1; min-height: 0; position: relative; display: flex; }
+.hero-portrait {
+  position: absolute;
+  width: min(37dvh, 38vw, 475px);
+  aspect-ratio: 824 / 968;
+  left: 50%;
+  bottom: -1px;
+  transform: translateX(-50%);
+  transition: width .68s var(--ease), bottom .68s var(--ease), left .68s var(--ease), transform .68s var(--ease);
+}
+.portrait-frame {
+  position: absolute;
+  inset: 0;
+  transform-origin: bottom center;
+  transform: perspective(650px) rotateY(calc(var(--look-x, 0) * 7deg)) rotateX(calc(var(--look-y, 0) * -4deg)) rotateZ(calc(var(--look-x, 0) * 2deg));
+  transition: transform .18s ease-out;
+}
+.portrait-frame img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transition: opacity .34s;
+}
+.portrait-frame img:last-child { opacity: 0; }
+.portrait-frame img.smiling { opacity: 1; }
+.portrait-frame:has(.smiling) img:first-child { opacity: 0; }
+.hero-greeting {
+  position: absolute;
+  top: 6%;
+  left: 96%;
+  width: clamp(188px, 19vw, 254px);
+  padding: 16px 19px;
+  background: white;
+  color: #141414;
+  font-size: clamp(14px, 1.15vw, 17px);
+  line-height: 1.38;
+  letter-spacing: -.02em;
+  border-radius: 22px 22px 22px 5px;
+  transform-origin: bottom left;
+  transition: opacity .2s, transform .32s var(--ease);
+}
+.revealed:not(.is-chat) .hero-greeting { animation: bubble-in .55s .3s var(--ease) both; }
+.hero-greeting strong { font-weight: 650; }
+.is-chat .hero-greeting { opacity: 0; transform: scale(.6); }
+.is-chat .hero-portrait {
+  width: 132px;
+  left: -24px;
+  bottom: 0;
+  transform: translate(-100%, 0);
+  pointer-events: none;
+}
+.is-chat .portrait-frame { mask-image: linear-gradient(black 72%, transparent); }
+.portrait-frame.thinking { animation: consider 2.3s ease-in-out infinite; }
+.smiling { animation: nod .65s ease-out; }
+@keyframes consider {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: translateY(-5px) rotate(3deg); }
+}
+@keyframes nod {
+  0%, 100% { transform: none; }
+  45% { transform: translateY(4px) rotate(2deg); }
+}
+
+.hero-stage .ai-input { flex: none; padding: 1.5px; }
+.hero-stage .ai-input::before { opacity: .28; filter: blur(12px); }
+.hero-stage .ai-input:focus-within::before { opacity: .55; }
+.hero-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 61px;
+  padding: 7px 8px 7px 24px;
+  border-radius: inherit;
+  background: #151515;
+}
+.hero-field input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  background: transparent;
+  outline: none;
+  font-size: 16px;
+  letter-spacing: -.015em;
+}
+.hero-field input::placeholder { color: #999; }
+.hero-send, .chat-reset {
+  height: 45px;
+  flex: none;
+  background: white;
+  border-radius: 999px;
+  color: #111;
+  display: grid;
+  place-items: center;
+  transition: transform .2s, background .2s;
+}
+.hero-send { width: 45px; }
+.chat-reset { padding-inline: 16px; font-size: 14px; }
+.hero-send:enabled:hover, .chat-reset:hover { transform: scale(1.05); background: var(--color-accent); }
+.hero-chips {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 18px;
+}
+.hero-chips button, .chat-close {
+  border: 1px solid #414141;
+  border-radius: 999px;
+  padding: 8px 15px;
+  color: #eee;
+  font-size: 13px;
+  font-weight: 550;
+  line-height: 1.25;
+  white-space: nowrap;
+  transition: border-color .2s, background .2s;
+}
+.hero-chips button:enabled:hover, .chat-close:hover { background: #222; border-color: #aaa; }
+.hero-chips button:disabled { opacity: .65; }
+.portfolio-hero :is(button, a, .chat-log):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.chat-close {
+  position: absolute;
+  top: max(20px, env(safe-area-inset-top));
+  right: 4.5vw;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  z-index: 2;
+  padding: 10px 16px;
+}
+.chat-log, .chat-empty {
+  align-self: flex-end;
+  margin-bottom: 32px;
+  width: 100%;
+  max-height: calc(100% - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #444 transparent;
+  overflow-wrap: anywhere;
+}
+.chat-turn { animation: bubble-in .42s var(--ease) both; padding-right: 12px; }
+.chat-turn + .chat-turn { margin-top: 32px; padding-top: 26px; border-top: 1px solid #333; }
+.chat-label { font-size: 13px; font-weight: 500; color: #aaa; margin-bottom: 6px; }
+.chat-turn h2 {
+  font-size: clamp(22px, 2.3vw, 32px);
+  font-weight: 550;
+  line-height: 1.18;
+  letter-spacing: -.04em;
+  margin-bottom: 18px;
+}
+.chat-turn p, .chat-empty {
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.58;
+  color: #dedede;
+  white-space: pre-wrap;
+}
+.chat-turn a, .chat-turn button { color: var(--color-accent); text-decoration: underline; }
+.chat-thinking span { display: inline-block; animation: bubble-in .35s ease-out; }
+.chat-thinking::before {
+  display: inline-block;
+  content: "";
+  margin-right: 10px;
+  width: 8px;
+  height: 8px;
+  background: var(--color-accent);
+  box-shadow: 0 0 12px #a3e63588;
+  border-radius: 50%;
+  animation: pulse-dot .85s ease-in-out alternate infinite;
+}
+@keyframes pulse-dot { to { opacity: .35; transform: scale(.75); } }
+
+@media (max-width: 979px) {
+  .hero-stage { padding-bottom: max(8dvh, 22px); }
+  .is-chat .hero-portrait {
+    left: 0;
+    width: 74px;
+    bottom: 100%;
+    transform: translateY(35px);
+  }
+  .is-chat .hero-scene { padding-top: 48px; }
+  .chat-log, .chat-empty { margin-bottom: 22px; max-height: calc(100% - 22px); }
+}
+@media (max-width: 767px) {
+  .hero-portrait { width: min(32dvh, 65vw); }
+  .hero-greeting {
+    top: auto;
+    bottom: calc(100% + 10px);
+    left: 40%;
+    width: min(49vw, 225px);
+    padding: 12px 15px;
+    font-size: 14px;
+  }
+  .hero-field { height: 56px; padding-inline: 17px 6px; }
+  .hero-field input { font-size: 16px; }
+  .hero-send { width: 44px; height: 44px; }
+  .hero-chips {
+    justify-content: safe center;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 10px -4.5vw 0;
+    padding: 6px 4.5vw;
+  }
+  .hero-chips button { font-size: 12px; padding-inline: 13px; }
+}
+@media (max-height: 600px) {
+  .hero-stage { padding-block: 68px 12px; }
+  .hero-chips { margin-top: 6px; }
+  .hero-portrait { width: min(32dvh, 48vw); }
+  .hero-greeting { padding: 9px 12px; font-size: 12px; }
+  .is-chat .hero-portrait { width: 50px; left: 0; bottom: 100%; transform: none; }
+  .is-chat .hero-scene { padding-top: 0; }
+  .chat-log, .chat-empty { margin-bottom: 12px; max-height: calc(100% - 12px); }
+  .chat-close { top: 12px; }
+}
+@media (max-height: 500px) and (min-width: 540px) {
+  .hero-greeting { left: 95%; top: 0; bottom: auto; width: 175px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .portfolio-hero *, .portfolio-hero *::before { transition: none !important; animation: none !important; }
+}
+
+/* Move a feathered copy of the eyes independently of the head. */
+.gaze {
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  mask-image: radial-gradient(ellipse 5.7% 2.9% at 40.8% 28.5%, black 54%, transparent),
+    radial-gradient(ellipse 5.7% 2.9% at 58.9% 28.5%, black 54%, transparent);
+  transform: translate(calc(var(--look-x, 0) * 1.15%), calc(var(--look-y, 0) * .6%));
+  transition: transform .12s ease-out, opacity .25s;
+}
+.portrait-frame:has(.smiling) .gaze { opacity: 0; }
+.chat-turn .david-reply { line-height: 1.55; }
+.david-reply a { text-underline-offset: 4px; }
+.reply-projects { display: grid; gap: 10px; margin-top: 16px; }
+.chat-turn .reply-project {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: white;
+  text-decoration: none;
+  background: #151515;
+  border: 1px solid #353535;
+  padding: 9px 15px 9px 9px;
+  border-radius: 16px;
+  transition: border-color .2s;
+}
+.reply-project:hover { border-color: var(--color-accent); }
+.reply-project img { width: 22%; max-width: 105px; aspect-ratio: 1.6; object-fit: cover; border-radius: 9px; }
+.reply-project span { flex: 1; line-height: 1.3; }
+.reply-project small { display: block; margin-top: 4px; color: #aaa; }
+.reply-project svg { color: var(--color-accent); }
