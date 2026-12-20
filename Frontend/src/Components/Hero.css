@@ -41,7 +41,7 @@ html:has(.portfolio-hero.is-chat) { overflow: hidden; }
 .hero-portrait {
   position: absolute;
   width: min(37dvh, 38vw, 475px);
-  aspect-ratio: 1157 / 1305;
+  aspect-ratio: 824 / 968;
   left: 50%;
   bottom: -1px;
   transform: translateX(-50%);
@@ -51,28 +51,19 @@ html:has(.portfolio-hero.is-chat) { overflow: hidden; }
   position: absolute;
   inset: 0;
   transform-origin: bottom center;
-  transform: translateX(calc(var(--look-x, 0) * 2.4%)) rotate(calc(var(--look-x, 0) * 1.5deg));
-  transition: transform .24s ease-out;
-}
-/* Each row shows 435px of the 1157 × 1360 sheet. Exclude the gutters. */
-.portrait-pose {
-  position: absolute;
-  inset: 0;
-  background-size: 300% 312.6437%;
-  background-repeat: no-repeat;
-  background-position: calc(50% + var(--look-x, 0) * 50%) 48.7568%;
-  transform-origin: bottom center;
   animation: portrait-breathe 4.8s ease-in-out infinite;
 }
-.hero-portrait:is([data-pose="0"], [data-pose="1"], [data-pose="2"]) .portrait-pose {
-  background-position-y: 0%;
-}
-.hero-portrait:is([data-pose="6"], [data-pose="7"], [data-pose="8"]) .portrait-pose {
-  background-position-y: 97.8378%;
+.portrait-frame img, .portrait-frame canvas {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  transform-origin: bottom center;
+  pointer-events: none;
 }
 @keyframes portrait-breathe {
   0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(1.012); }
+  50% { transform: scaleY(1.005); }
 }
 .hero-greeting {
   position: absolute;
@@ -100,10 +91,10 @@ html:has(.portfolio-hero.is-chat) { overflow: hidden; }
   pointer-events: none;
 }
 .is-chat .portrait-frame { mask-image: linear-gradient(black 72%, transparent); }
-.portrait-frame.thinking .portrait-pose { animation: consider 2.3s ease-in-out infinite; }
+.portrait-frame.thinking { animation: consider 2.3s ease-in-out infinite; }
 @keyframes consider {
-  0%, 100% { transform: rotate(-2deg); }
-  50% { transform: scaleY(1.018) rotate(2deg); }
+  0%, 100% { transform: rotate(-.7deg); }
+  50% { transform: scaleY(1.007) rotate(.7deg); }
 }
 .hero-stage .ai-input { flex: none; padding: 1.5px; }
 .hero-stage .ai-input::before { opacity: .28; filter: blur(12px); }
@@ -260,6 +251,7 @@ html:has(.portfolio-hero.is-chat) { overflow: hidden; }
   .hero-greeting { left: 95%; top: 0; bottom: auto; width: 175px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .portrait-frame { transform: none; }
   .portfolio-hero *, .portfolio-hero *::before { transition: none !important; animation: none !important; }
 }
 

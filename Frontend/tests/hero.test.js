@@ -11,7 +11,19 @@ test("hero renders local answers, verified project links, follow-ups and cancell
   globalThis.document = window.document;
   globalThis.IS_REACT_ACT_ENVIRONMENT = true;
   window.scrollTo = () => {};
-  window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
+  // Exercise the Canvas fallback when the browser has no WebGL context.
+  const pupils = [];
+  window.HTMLImageElement.prototype.decode = async () => {};
+  const context = {
+    drawImage() {}, save() {}, restore() {}, beginPath() {}, moveTo() {},
+    bezierCurveTo() {}, clip() {}, fillRect() {}, arc() {}, fill() {},
+    ellipse(x, y) { pupils.push([x, y]); },
+    createRadialGradient: () => ({ addColorStop() {} }),
+    createLinearGradient: () => ({ addColorStop() {} }),
+  };
+  window.HTMLCanvasElement.prototype.getContext = () => context;
+  const motion = { matches: true, addEventListener() {}, removeEventListener() {} };
+  window.matchMedia = () => motion;
   globalThis.requestAnimationFrame = window.requestAnimationFrame;
   globalThis.cancelAnimationFrame = window.cancelAnimationFrame;
   const { createRoot } = await import("react-dom/client");
@@ -46,26 +58,26 @@ test("hero renders local answers, verified project links, follow-ups and cancell
   await act(async () => root.render(React.createElement(Harness)));
   const portrait = get(".hero-portrait");
   portrait.getBoundingClientRect = () => ({ left: 200, top: 100, width: 300, height: 340 });
-  async function hover(dx, dy) {
-    window.dispatchEvent(new window.MouseEvent("pointermove", { clientX: 350 + dx, clientY: 205 + dy }));
+  const outfit = get(".portrait-frame img").src;
+  assert.match(outfit, /avatar.webp/);
+  for (const reduced of [true, false]) {
+    motion.matches = reduced;
+    const canvas = get(".portrait-frame canvas");
+    window.dispatchEvent(new window.MouseEvent("pointermove", { clientX: 720, clientY: 100 }));
     await new Promise(done => window.requestAnimationFrame(done));
-    return Number(portrait.dataset.pose);
+    const first = canvas.style.transform;
+    const firstPupil = pupils.at(-1);
+    await new Promise(done => window.requestAnimationFrame(done));
+    assert.match(first, /rotateY\([0-9.]+deg\)/);
+    assert.notEqual(canvas.style.transform, first);
+    assert.ok(pupils.at(-1)[0] > firstPupil[0]);
+    window.dispatchEvent(new window.Event("blur"));
+    await new Promise(done => window.requestAnimationFrame(done));
   }
-  const outfit = get(".portrait-pose").style.backgroundImage;
-  assert.match(outfit, /david-poses/);
-  for (let i = 0; i < 9; i++) {
-    assert.equal(await hover((i % 3 - 1) * 160, (Math.floor(i / 3) - 1) * 160), i);
-  }
-  assert.equal(await hover(60, 0), 5);
-  assert.equal(await hover(20, 0), 4);
-  assert.equal(await hover(60, 0), 4);
-  assert.equal(await hover(-140, 0), 3);
-  window.dispatchEvent(new window.Event("blur"));
-  assert.equal(portrait.dataset.pose, "4");
   for (const chip of document.querySelectorAll(".hero-chips button")) {
     await click(chip);
     assert.equal(get(".chat-label").textContent, "You asked");
-    assert.equal(get(".portrait-pose").style.backgroundImage, outfit);
+    assert.equal(get(".portrait-frame img").src, outfit);
     assert.equal(get(".david-reply p").textContent, quickReplies[chip.textContent]);
     if (chip.textContent === "My best work") {
       assert.equal(get(".reply-project").hostname, "hospital-system-pi-eight.vercel.app");

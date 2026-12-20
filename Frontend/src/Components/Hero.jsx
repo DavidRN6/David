@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FiArrowUp, FiX } from "react-icons/fi";
 import { NameLines, TITLE_POS, TITLE_TEXT } from "./BigName.jsx";
-import poses from "../assets/david-poses.webp";
+import avatar from "../assets/avatar.webp";
 import { questionLength } from "../data/chatLimits.js";
 import { useChat } from "../hooks/useChat.js";
 import { Conversation } from "./Chat.jsx";
@@ -61,8 +61,8 @@ export default function Hero({ revealed, active, setActive }) {
         <div className="hero-scene">
           <div ref={portrait} className="hero-portrait">
             <div className={`portrait-frame ${thinking ? "thinking" : ""}`}>
-              <div className="portrait-pose" role="img" aria-label="David in a black polo"
-                style={{ backgroundImage: `url(${poses})` }} />
+              <img src={avatar} alt="David in a black polo" draggable="false" />
+              <canvas width="824" height="1032" aria-hidden="true" />
             </div>
             <div className="hero-greeting" aria-hidden={active}>
               Hey! I’m David’s AI replica. <strong>Ask me anything about my work.</strong>
