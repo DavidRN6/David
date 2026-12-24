@@ -1,8 +1,7 @@
 import { Buffer } from "node:buffer";
 import { selectModel } from "./model.js";
 import { streamText } from "ai";
-import { maxQuestions, questionLength } from "../src/data/chatLimits.js";
-import { createLimiter, inScope, projectOverview } from "./guards.js";
+import { inScope, projectOverview } from "./guards.js";
 import { quickReply, refusal } from "../src/data/quickReplies.js";
 import { system } from "./profile.js";
 
@@ -20,14 +19,12 @@ async function readBody(req) {
 
 function validHistory(messages) {
   return Array.isArray(messages) && messages.length % 2 === 1 &&
-    messages.length < 2 * maxQuestions && messages.every((m, i) =>
+    messages.every((m, i) =>
       m?.role === (i % 2 ? "assistant" : "user") &&
-      typeof m.content === "string" && m.content.trim() &&
-      m.content.length <= (i % 2 ? 3500 : questionLength));
+      typeof m.content === "string" && m.content.trim());
 }
 
 export function createChat(env, providerFetch) {
-  const acquire = createLimiter();
   const model = selectModel(env, providerFetch);
   return async function chat(req, res) {
     res.setHeader("Cache-Control", "no-store");
@@ -54,11 +51,6 @@ export function createChat(env, providerFetch) {
       return res.end(JSON.stringify({ text }) + '\n{"done":true}\n');
     }
     if (!model) return reject(503);
-    const ip = (env.VERCEL === "1" && req.headers["x-vercel-forwarded-for"]?.split(",")[0]) ||
-      req.socket.remoteAddress;
-    const release = acquire(ip, question);
-    if (!release) return reject(429);
-
     const controller = new AbortController();
     res.on("close", () => controller.abort());
     const timer = setTimeout(() => controller.abort(), 27000);
@@ -68,7 +60,6 @@ export function createChat(env, providerFetch) {
         model,
         system,
         messages: history.map(({ role, content }) => ({ role, content })),
-        maxOutputTokens: 500,
         maxRetries: 0,
         abortSignal: controller.signal,
         onError: () => {}, // Keep provider details out of logs and responses.
@@ -86,7 +77,6 @@ export function createChat(env, providerFetch) {
     } catch {
       if (!res.destroyed) send({ error: true });
     } finally {
-      release();
       clearTimeout(timer);
       res.end();
     }

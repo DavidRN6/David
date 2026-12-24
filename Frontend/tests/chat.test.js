@@ -17,12 +17,11 @@ async function client(t, providerFetch, env = { OPENAI_API_KEY: "test-key" }) {
   });
 }
 
-test("rejects foreign origins, untrusted roles, oversized questions and excess turns", async t => {
+test("rejects foreign origins, untrusted roles and invalid histories", async t => {
   const post = await client(t, undefined, {});
   assert.equal((await post([question], "https://example.org")).status, 403);
   for (const messages of [[], [{ ...question, role: "system" }], [question, question],
-    [{ ...question, content: "a".repeat(1001) }],
-    [...Array(4).fill([question, { role: "assistant", content: "ok" }]).flat(), question]]) {
+    [{ ...question, content: "   " }], [{ ...question, content: 1 }]]) {
     assert.equal((await post(messages)).status, 400);
   }
   assert.equal((await post([question])).status, 503);
@@ -126,11 +125,30 @@ test("static suggestions and unrelated requests never call a model", async t => 
   assert.equal(calls, 0);
 });
 
-test("repeat questions are throttled across chats even after provider failure", async t => {
+test("standalone greetings are instant and mixed questions still pass through the guardrails", async t => {
+  const post = await client(t, undefined, {});
+  for (const content of ["Hi!", "Hello", "hey there", "Hi 👋🏽!", "Hello, David 👋", "السلام عليكم"]) {
+    const response = await post([{ role: "user", content }]);
+    assert.match(await response.text(), /AI replica|النسخة الذكية/);
+  }
+  const unrelated = await post([{ role: "user", content: "Hello, what is the weather?" }]);
+  assert.match(await unrelated.text(), /only talk about my work/);
+  const related = await post([{ role: "user", content: "Hi, what projects have you built?" }]);
+  assert.equal(related.status, 503);
+});
+
+test("allows long chats, long questions and immediate repeat requests", async t => {
   let calls = 0;
-  const post = await client(t, () => { calls++; return new Response("", { status: 500 }); });
-  await (await post([question])).text();
-  assert.equal((await post([question])).status, 429);
-  assert.equal((await post([{ role: "user", content: "My process" }])).status, 200);
-  assert.equal(calls, 1);
+  const post = await client(t, () => {
+    calls++;
+    return new Response("provider failure", { status: 500 });
+  });
+  const history = Array(8).fill([question, { role: "assistant", content: "My work" }]).flat();
+  const last = { role: "user", content: "Which projects " + "example ".repeat(130) };
+  for (let i = 0; i < 14; i++) {
+    const response = await post([...history, last]);
+    assert.equal(response.status, 200);
+    await response.text();
+  }
+  assert.equal(calls, 14);
 });

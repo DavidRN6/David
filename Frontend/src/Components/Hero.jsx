@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { FiArrowUp, FiX } from "react-icons/fi";
 import { NameLines, TITLE_POS, TITLE_TEXT } from "./BigName.jsx";
 import avatar from "../assets/avatar.webp";
-import { questionLength } from "../data/chatLimits.js";
 import { useChat } from "../hooks/useChat.js";
 import { Conversation } from "./Chat.jsx";
 import { quickReplies } from "../data/quickReplies.js";
@@ -24,7 +23,7 @@ export default function Hero({ revealed, active, setActive }) {
   const [value, setValue] = useState("");
   const input = useRef(null);
   const closeButton = useRef(null);
-  const { turns, pending, ask, reset, full } = useChat();
+  const { turns, pending, ask, reset } = useChat();
   const thinking = pending && !turns.at(-1)?.answer;
 
   // لما الشات يفتح الصفحة ماتتسكرولش
@@ -38,7 +37,7 @@ export default function Hero({ revealed, active, setActive }) {
   }, [active]);
 
   function submit(text) {
-    if (!text.trim() || pending || full) return;
+    if (!text.trim() || pending) return;
     if (!active) {
       window.scrollTo({ top: 0, behavior: "instant" });
       setActive(true);
@@ -162,40 +161,19 @@ export default function Hero({ revealed, active, setActive }) {
               dir="auto"
               aria-label={active ? "Follow-up question" : "Ask about David"}
               autoComplete="off"
-              maxLength={questionLength}
               value={value}
               onChange={(event) => setValue(event.target.value)}
-              placeholder={
-                full
-                  ? "Start a new chat to keep asking"
-                  : active
-                    ? "Ask a follow-up…"
-                    : "Ask me anything about my work…"
-              }
-              readOnly={full}
+              placeholder={active ? "Ask a follow-up…" : "Ask me anything about my work…"}
               className="h-full w-full min-w-0 bg-transparent text-[16px] tracking-[-.015em] outline-none placeholder:text-muted"
             />
-            {full ? (
-              <button
-                type="button"
-                className={`chat-reset grid h-[45px] flex-none place-items-center rounded-full bg-paper px-4 text-[14px] text-paper-ink transition-[transform,background-color] duration-200 hover:scale-105 hover:bg-accent ${focusRing}`}
-                onClick={() => {
-                  reset();
-                  input.current.focus();
-                }}
-              >
-                New chat
-              </button>
-            ) : (
-              <button
-                className={`hero-send grid h-[45px] w-[45px] flex-none place-items-center rounded-full bg-paper text-paper-ink transition-[transform,background-color] duration-200 enabled:hover:scale-105 enabled:hover:bg-accent max-md:h-11 max-md:w-11 ${focusRing}`}
-                type="submit"
-                aria-label="Send"
-                disabled={pending || !value.trim()}
-              >
-                <FiArrowUp size={23} aria-hidden="true" />
-              </button>
-            )}
+            <button
+              className={`hero-send grid h-[45px] w-[45px] flex-none place-items-center rounded-full bg-paper text-paper-ink transition-[transform,background-color] duration-200 enabled:hover:scale-105 enabled:hover:bg-accent max-md:h-11 max-md:w-11 ${focusRing}`}
+              type="submit"
+              aria-label="Send"
+              disabled={pending || !value.trim()}
+            >
+              <FiArrowUp size={23} aria-hidden="true" />
+            </button>
           </div>
         </form>
 
@@ -205,14 +183,7 @@ export default function Hero({ revealed, active, setActive }) {
               key={chip}
               disabled={pending}
               className={`whitespace-nowrap rounded-full border border-line px-[15px] py-2 text-[13px] font-[550] leading-[1.25] text-ink transition-colors duration-200 enabled:hover:border-muted enabled:hover:bg-ghost disabled:opacity-[.65] max-md:px-[13px] max-md:text-[12px] ${focusRing}`}
-              onClick={() => {
-                if (full) {
-                  reset();
-                  setValue("");
-                  closeButton.current.focus({ preventScroll: true });
-                  ask(chip, []);
-                } else submit(chip);
-              }}
+              onClick={() => submit(chip)}
             >
               {chip}
             </button>

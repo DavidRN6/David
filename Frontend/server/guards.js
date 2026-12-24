@@ -16,33 +16,7 @@ export function inScope(messages) {
   const questions = messages.filter(m => m.role === "user").map(m => normalize(m.content));
   return questions.every((text, i) => !blocked.test(text) && (
     quickReply(text) || topics.test(text) || projects.some(p => text.includes(p.title.toLowerCase())) ||
-    /^(hi|hey|hello|thanks|thank you|مرحبا|اهلا)$/.test(text) ||
+    /^(thanks|thank you)$/.test(text) ||
     (i > 0 && followup.test(text))
   ));
-}
-
-// Counts are per warm server process. Bound both memory and aggregate spend.
-export function createLimiter() {
-  const visitors = new Map();
-  let total = 0;
-  let start = Date.now();
-  return (ip, question) => {
-    const now = Date.now();
-    if (now - start >= 3600000) {
-      visitors.clear();
-      start = now;
-      total = 0;
-    }
-    const entry = visitors.get(ip) || { count: 0, recent: new Map() };
-    const key = normalize(question);
-    if (total >= 200 || entry.count >= 12 || entry.busy ||
-        now - entry.last < 3000 || now - entry.recent.get(key) < 60000) return null;
-    total++;
-    entry.count++;
-    entry.last = now;
-    entry.recent.set(key, now);
-    entry.busy = true;
-    visitors.set(ip, entry);
-    return () => { entry.busy = false; };
-  };
 }

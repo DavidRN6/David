@@ -86,11 +86,19 @@ test("hero renders a static portrait, local answers, verified project links, fol
     }
     await click(get(".chat-close"));
   }
+  for (const greeting of ["Hi", "HELLO!", "Hey there 👋", "Hi David", "مرحبا"]) {
+    await ask(greeting);
+    assert.equal(get(".chat-thinking"), null);
+    assert.match(get(".chat-turn:last-child .david-reply").textContent, /AI replica|النسخة الذكية/);
+  }
+  assert.equal(document.querySelectorAll(".chat-turn").length, 5);
+  assert.equal(get("input").readOnly, false);
+  assert.equal(get("input").hasAttribute("maxlength"), false);
   await ask("my process?");
   assert.equal(calls.mock.callCount(), 0);
-  await ask("What projects have you built?");
+  await ask("Hello, what projects have you built?");
   assert.ok(get(".chat-thinking"));
-  assert.equal(messages.length, 3);
+  assert.equal(messages.length, 13);
   await act(async () =>
     resolve(
       new Response('{"text":"I built **Recovery Knights**."}\n{"done":true}\n'),
@@ -104,7 +112,12 @@ test("hero renders a static portrait, local answers, verified project links, fol
     get(".chat-turn:last-child p").textContent,
     "I built Recovery Knights.",
   );
+  await ask("What projects? " + "work ".repeat(11000));
+  await act(async () => resolve(new Response(JSON.stringify({ text: "A".repeat(12000) }) + '\n{"done":true}\n')));
   await ask("Tell me more");
+  assert.ok(JSON.stringify({ messages }).length < 65536);
+  assert.equal(messages.at(-1).content, "Tell me more");
+  assert.equal(document.querySelectorAll(".chat-turn").length, 9);
   await click(get(".chat-close"));
   assert.ok(signal.aborted);
   assert.ok(!get(".is-chat"));

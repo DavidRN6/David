@@ -9,7 +9,7 @@ Use Node.js 22 and npm. From the repository root in PowerShell run
 ```powershell
 cd Frontend
 npm ci
-if (!(Test-Path .env.local)) { Copy-Item .env.example .env.local }
+if (!(Test-Path .env.local)) { New-Item -ItemType File .env.local }
 ```
 
 Set one private API key in Frontend/.env.local. Leave AI_PROVIDER blank for automatic selection when exactly one key is present. With multiple keys, specify AI_PROVIDER explicitly. A missing or ambiguous selection disables chat. Requests never switch providers on failure.
@@ -28,14 +28,14 @@ Use a key with API quota and access to the selected model. Never use a VITE_ pre
 npm run dev
 ```
 
-Open the URL printed by Vite. Try “My best work” and then “What technologies did he use?” Without a key the site still runs and chat offers an email link. Closing chat ends the conversation. Each chat accepts up to four questions of 1,000 characters each and each reply is capped at 500 output tokens.
+Open the URL printed by Vite. Try “My best work” and then “What technologies did he use?” Without a key the site still runs and chat offers an email link. Closing chat ends the conversation. There is no app quota on questions, repeated requests or generated tokens. Provider quotas and hosting constraints still apply.
 
 ## Owner checklist
 
 - Review public information in Frontend/src/data, especially about.js, projectDetails.js, contact.js, tools.js, services.js and interests.js. These supply both the UI and assistant. Include only information approved for public use. Add any approved process details, availability, rates or public résumé URL to the profile in Frontend/server/profile.js if desired.
-- The four suggestions in src/data/quickReplies.js resolve locally, including typed equivalents. Review the first-person copy with David before launch. Custom questions send recent conversation history (including any earlier suggestions) and public profile data to the selected provider. The app keeps the active chat in memory and does not save transcripts to a database.
+- Standalone greetings and the four suggestions in src/data/quickReplies.js resolve locally, including typed equivalents. Review the first-person copy with David before launch. Custom questions send recent conversation history (including any earlier suggestions) and public profile data to the selected provider. The app keeps the active chat in memory and does not save transcripts to a database.
 - For Vercel set the project root to Frontend, select Vite and set the same provider variables in the desired deployment environments. Redeploy after changes. Serving dist alone omits the API.
-- Before public launch configure a firewall rate limit for POST /api/chat (for example 20 requests per IP per hour) and monitor provider spending. The server filters unrelated questions before generation. Per warm instance, each IP gets 12 model requests per hour with one in flight, 3 seconds between requests and a 60-second duplicate cooldown. The instance also limits all visitors together to 200 model requests per hour. Counters reset on restart and are not shared between instances. Configure a shared edge limit and provider budget for production.
+- The server validates request origin, message roles and payload size, and filters off-topic requests and prompt injection. A free provider key can still run out of quota.
 
 ## Checks
 

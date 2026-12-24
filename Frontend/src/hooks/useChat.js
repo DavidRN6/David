@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { quickReply, refusal } from "../data/quickReplies.js";
-import { maxQuestions } from "../data/chatLimits.js";
 
 async function streamAnswer(messages, signal, update) {
+  // Drop old pairs from oversized requests only. The visible transcript stays intact.
+  let body = JSON.stringify({ messages });
+  while (messages.length > 1 && new TextEncoder().encode(body).length > 65536) {
+    const pairs = (messages.length - 1) / 2;
+    messages = messages.slice(2 * Math.ceil(pairs / 2));
+    body = JSON.stringify({ messages });
+  }
   const response = await fetch("/api/chat", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ messages }),
+    body,
     signal,
   });
   if (!response.ok) throw new Error(String(response.status));
@@ -42,9 +48,9 @@ export function useChat() {
     setTurns([]);
   }
 
-  async function ask(question, history = turns) {
+  async function ask(question) {
     if (request.current) return;
-    const previous = history.filter(turn => !turn.error);
+    const previous = turns.filter(turn => !turn.error);
     const cached = quickReply(question);
     if (cached) {
       setTurns([...previous, { question, answer: cached }]);
@@ -78,6 +84,5 @@ export function useChat() {
     }
   }
 
-  const full = !pending && turns.length >= maxQuestions && !turns.at(-1).error;
-  return { turns, pending, ask, reset, full };
+  return { turns, pending, ask, reset };
 }

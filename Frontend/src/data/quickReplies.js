@@ -10,4 +10,15 @@ export const quickReplies = {
 export const normalize = text => text.normalize("NFKC").toLowerCase().trim()
   .replace(/[.?!؟]+$/u, "").trim().replace(/\s+/g, " ");
 const cache = new Map(Object.entries(quickReplies).map(([key, value]) => [normalize(key), value]));
-export const quickReply = text => cache.get(normalize(text));
+
+// Match the entire message so a greeting never swallows a real question.
+const greeting = /^(?:hi+|hello+|hey+|hiya|good (?:morning|afternoon|evening))(?:[ ,]+(?:there|david))?$/u;
+const arabicGreeting = /^(?:مرحبا|أهلا|أهلاً|اهلا|السلام عليكم|صباح الخير|مساء الخير)(?: يا (?:ديفيد|دايفيد))?$/u;
+
+export function quickReply(text) {
+  const key = normalize(text);
+  const opener = key.replace(/👋\p{Emoji_Modifier}?$/u, "").trim().replace(/[،,.!?؟]+$/u, "").trim();
+  if (greeting.test(opener)) return "Hey! I’m David’s AI replica. Want to see my projects, hear about my tech stack, or get in touch?";
+  if (arabicGreeting.test(opener)) return "أهلاً! أنا النسخة الذكية من ديفيد. تحب تشوف مشاريعي، تعرف بشتغل بإيه، ولا تتواصل معايا؟";
+  return cache.get(key);
+}
