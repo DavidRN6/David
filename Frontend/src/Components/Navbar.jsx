@@ -162,7 +162,7 @@ const Navbar = ({ visible = true }) => {
       <nav
         aria-hidden={!open}
         data-tone={tone}
-        className={`nav-overlay fixed inset-0 flex flex-col justify-center gap-2 px-[4.5vw] pt-24 md:hidden ${
+        className={`nav-overlay fixed inset-0 flex flex-col justify-center gap-2 px-[4.5vw] md:hidden ${
           open
             ? "pointer-events-auto [clip-path:inset(0_0_0_0)]"
             : "pointer-events-none [clip-path:inset(0_0_100%_0)]"

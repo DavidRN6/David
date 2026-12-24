@@ -1,3 +1,5 @@
+import plugin from "tailwindcss/plugin";
+
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,ts,jsx,tsx}"],
@@ -24,5 +26,16 @@ export default {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    // variants للشاشات القصيرة (بتستخدمها Hero.jsx و Chat.jsx).
+    // :is(html *) بيزوّد الـ specificity شوية، عشان short/tiny يكسبوا على max-md و max-[979px]
+    // زى ما كانوا بيكسبوا فى Hero.css (Tailwind بيرتب الـ variants المخصصة قبل max-*).
+    plugin(({ addVariant }) => {
+      addVariant("short", "@media (max-height: 600px) { &:is(html *) }");
+      addVariant(
+        "tiny",
+        "@media (max-height: 500px) and (min-width: 540px) { &:is(html *) }",
+      );
+    }),
+  ],
 };
